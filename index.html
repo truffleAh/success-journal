@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 成功日记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .date-display {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .entries-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .entries-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .count-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        .entries-list {
+            list-style: none;
+        }
+
+        .entry {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .entry:hover {
+            transform: translateX(5px);
+        }
+
+        .entry-date {
+            color: #667eea;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .entry-text {
+            color: #333;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .entry-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a5a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-section,
+            .entries-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ 成功日记</h1>
+            <p>每天记录你的小成就，积累大自信</p>
+            <div class="date-display" id="currentDate"></div>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">总记录数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="weekCount">0</div>
+                <div class="stat-label">本周记录</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streakCount">0</div>
+                <div class="stat-label">连续天数</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>📝 今天有什么成功的事？</h2>
+            <textarea 
+                id="entryInput" 
+                placeholder="写下今天让你感到自豪的事情，无论大小..."
+            ></textarea>
+            <button class="add-btn" onclick="addEntry()">✨ 记录成功</button>
+        </div>
+
+        <div class="entries-section">
+            <h2>
+                📚 我的成功记录
+                <span class="count-badge" id="entryCount">0 条</span>
+            </h2>
+            <ul class="entries-list" id="entriesList">
+                <li class="empty-state">
+                    <div class="icon">🌱</div>
+                    <p>还没有记录，开始写下第一条成功日记吧！</p>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            displayDate();
+            loadEntries();
+            updateStats();
+        });
+
+        // 显示当前日期
+        function displayDate() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // 获取存储的条目
+        function getEntries() {
+            const entries = localStorage.getItem('successJournal');
+            return entries ? JSON.parse(entries) : [];
+        }
+
+        // 保存条目到存储
+        function saveEntries(entries) {
+            localStorage.setItem('successJournal', JSON.stringify(entries));
+        }
+
+        // 添加新条目
+        function addEntry() {
+            const input = document.getElementById('entryInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('请先写下你的成功故事！✨');
+                return;
+            }
+
+            const entries = getEntries();
+            const newEntry = {
+                id: Date.now(),
+                text: text,
+                date: new Date().toISOString(),
+                formattedDate: new Date().toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            entries.unshift(newEntry);
+            saveEntries(entries);
+            
+            input.value = '';
+            loadEntries();
+            updateStats();
+            
+            // 显示成功提示
+            showNotification('✨ 成功记录已添加！');
+        }
+
+        // 删除条目
+        function deleteEntry(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                let entries = getEntries();
+                entries = entries.filter(entry => entry.id !== id);
+                saveEntries(entries);
+                loadEntries();
+                updateStats();
+                showNotification('🗑️ 记录已删除');
+            }
+        }
+
+        // 加载并显示所有条目
+        function loadEntries() {
+            const entries = getEntries();
+            const list = document.getElementById('entriesList');
+            const countBadge = document.getElementById('entryCount');
+            
+            countBadge.textContent = `${entries.length} 条`;
+
+            if (entries.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <div class="icon">🌱</div>
+                        <p>还没有记录，开始写下第一条成功日记吧！</p>
+                    </li>
+                `;
+                return;
+            }
+
+            list.innerHTML = entries.map(entry => `
+                <li class="entry">
+                    <div class="entry-date">📅 ${entry.formattedDate}</div>
+                    <div class="entry-text">${escapeHtml(entry.text)}</div>
+                    <div class="entry-actions">
+                        <button class="delete-btn" onclick="deleteEntry(${entry.id})">
+                            🗑️ 删除
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            const entries = getEntries();
+            const now = new Date();
+            
+            // 总记录数
+            document.getElementById('totalCount').textContent = entries.length;
+            
+            // 本周记录
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const weekEntries = entries.filter(e => new Date(e.date) >= weekAgo);
+            document.getElementById('weekCount').textContent = weekEntries.length;
+            
+            // 连续天数
+            const streak = calculateStreak(entries);
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        // 计算连续天数
+        function calculateStreak(entries) {
+            if (entries.length === 0) return 0;
+            
+            const dates = [...new Set(entries.map(e => 
+                new Date(e.date).toLocaleDateString('zh-CN')
+            ))].sort((a, b) => new Date(b) - new Date(a));
+            
+            if (dates.length === 0) return 0;
+            
+            let streak = 1;
+            const today = new Date().toLocaleDateString('zh-CN');
+            const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toLocaleDateString('zh-CN');
+            
+            // 检查是否有今天或昨天的记录
+            if (dates[0] !== today && dates[0] !== yesterday) {
+                return 0;
+            }
+            
+            for (let i = 1; i < dates.length; i++) {
+                const prevDate = new Date(dates[i-1]);
+                const currDate = new Date(dates[i]);
+                const diff = (prevDate - currDate) / (24 * 60 * 60 * 1000);
+                
+                if (diff === 1) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        // HTML 转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            // 简单的 alert 替代方案
+            console.log(message);
+        }
+
+        // 支持 Enter 键添加（Ctrl+Enter）
+        document.getElementById('entryInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                addEntry();
+            }
+        });
+    </script>
+</body>
+</html>
